@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,user-scalable=yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HeyDriver">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0e0e0e">
+<title>HeyDriver – Book Your Ride</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:rgba(0,0,0,0)}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+:root{
+--bg:#0e0e0e;--surface:#131313;--surface2:#1a1a1a;--surface3:#201f1f;
+--gold:#c5a059;--gold2:#e9c176;--gold3:#9e7d3a;
+--text:#e5e2e1;--text2:#a8a8a8;--text3:#666;
+--outline:#4e4639;--outline2:rgba(78,70,57,.3);
+--green:#4ecca3;--coral:#e07b5a;
+--glass:rgba(20,20,20,.7);--glass2:rgba(255,255,255,.03);
+--font-h:'Manrope',sans-serif;--font-b:'DM Sans',sans-serif;
+--mono:'JetBrains Mono',Consolas,monospace;
+--radius:16px;--radius-sm:10px;--radius-xs:6px;
+}
+.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
+body{font-family:var(--font-b);background:var(--bg);color:var(--text);line-height:1.5;overflow-x:hidden;min-height:100vh}
+.app{max-width:480px;margin:0 auto;padding:0 0 120px;position:relative;min-height:100vh}
+
+/* BG EFFECTS */
+.bg-glow{position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:0;
+background:radial-gradient(ellipse 70% 40% at 30% 0%,rgba(201,169,110,.07),transparent),radial-gradient(ellipse 50% 40% at 80% 100%,rgba(201,169,110,.04),transparent)}
+.bg-noise{position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:0;opacity:.015;
+background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* TOP NAV */
+.topnav{position:fixed;top:0;left:0;right:0;z-index:90;max-width:480px;margin:0 auto;
+background:rgba(14,14,14,.8);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+padding:16px 20px;display:flex;align-items:center;justify-content:space-between}
+.topnav::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--outline2),transparent)}
+.topnav-brand{font-family:var(--font-h);font-weight:800;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2)}
+.topnav-brand span{color:var(--text);font-weight:400}
+.topnav-ctrl{display:flex;gap:8px}
+.topnav-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--outline2);background:var(--glass2);
+display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--gold);font-size:14px;
+font-family:var(--font-h);font-weight:800;-webkit-appearance:none;appearance:none;transition:all .2s}
+.topnav-btn:active{transform:scale(.9)}
+.topnav-btn .material-symbols-outlined{font-size:18px;color:var(--gold)}
+
+/* STEPS */
+.steps{display:flex;gap:4px;padding:0 20px;margin:76px 0 0}
+.step-dot{height:3px;flex:1;border-radius:2px;background:var(--outline2);transition:all .4s}
+.step-dot.active{background:var(--gold)}
+.step-dot.done{background:var(--gold);opacity:.4}
+
+/* SECTIONS */
+.sec{padding:20px;position:relative;z-index:1;display:none;animation:fadeUp .4s ease}
+.sec.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+.sec-label{font-family:var(--font-h);font-weight:800;font-size:9px;letter-spacing:.25em;text-transform:uppercase;color:var(--gold2);margin-bottom:4px}
+.sec-title{font-family:var(--font-h);font-weight:800;font-size:26px;letter-spacing:-.02em;color:var(--text);margin-bottom:20px;line-height:1.2}
+
+/* INPUT FIELDS */
+.field{margin-bottom:14px;position:relative}
+.field label{display:block;font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.field input,.field select{
+display:block;width:100%;font-size:16px;padding:14px 16px;
+border:1px solid var(--outline2);border-radius:var(--radius-sm);
+background:var(--surface2);color:var(--text);font-family:var(--font-b);font-weight:500;
+min-height:52px;-webkit-appearance:none;appearance:none;transition:all .2s}
+.field select{padding-right:40px;cursor:pointer;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23c5a059' fill='none' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+background-repeat:no-repeat;background-position:right 16px center}
+.field input:focus,.field select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(197,160,89,.15)}
+.field input::placeholder{color:var(--text3)}
+
+/* AUTOCOMPLETE */
+.ac-wrap{position:relative}
+.ac-list{position:absolute;left:0;right:0;top:100%;z-index:80;background:var(--surface);border:1px solid var(--outline2);border-top:none;border-radius:0 0 var(--radius-sm) var(--radius-sm);max-height:220px;overflow-y:auto;-webkit-overflow-scrolling:touch;box-shadow:0 16px 48px rgba(0,0,0,.4);display:none}
+.ac-item{padding:14px 16px;font-size:14px;border-bottom:1px solid var(--outline2);cursor:pointer;transition:background .15s}
+.ac-item:last-child{border-bottom:none}
+.ac-item:active{background:rgba(197,160,89,.08)}
+.ac-load{padding:14px;font-size:12px;color:var(--text3);text-align:center}
+
+/* ROUTE DISPLAY */
+.route-vis{padding:20px;background:var(--surface2);border-radius:var(--radius);border:1px solid var(--outline2);margin-bottom:16px}
+.route-point{display:flex;align-items:flex-start;gap:12px}
+.route-point .material-symbols-outlined{font-size:18px;color:var(--gold);margin-top:2px;font-variation-settings:'FILL' 1}
+.route-point p{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:2px}
+.route-point h4{font-size:16px;font-weight:600;color:var(--text)}
+.route-line{width:1px;height:24px;background:var(--outline2);margin:4px 0 4px 8px;border-left:1px dashed var(--outline)}
+.km-badge{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:rgba(197,160,89,.08);border:1px solid rgba(197,160,89,.15);border-radius:20px;margin-top:12px;font-size:12px;color:var(--gold);font-weight:600}
+
+/* VEHICLE CARDS */
+.v-card{position:relative;border-radius:var(--radius);overflow:hidden;margin-bottom:12px;cursor:pointer;
+border:1px solid var(--outline2);transition:all .3s;background:var(--surface2)}
+.v-card:active{transform:scale(.98)}
+.v-card.selected{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 20px 60px rgba(0,0,0,.4)}
+.v-card.selected .v-card-badge{display:flex}
+.v-card-img{width:100%;height:160px;object-fit:cover;transition:transform .6s}
+.v-card:hover .v-card-img{transform:scale(1.03)}
+.v-card-grad{position:absolute;top:0;left:0;right:0;height:160px;background:linear-gradient(to top,var(--surface2) 0%,transparent 60%);pointer-events:none}
+.v-card-body{padding:16px 18px 18px;position:relative}
+.v-card-badge{display:none;position:absolute;top:12px;right:12px;align-items:center;gap:4px;
+background:var(--gold);color:var(--bg);font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;
+padding:5px 10px;border-radius:20px;z-index:2}
+.v-card-name{font-family:var(--font-h);font-size:20px;font-weight:800;color:var(--text);margin-bottom:4px}
+.v-card-desc{font-size:13px;color:var(--text2);margin-bottom:12px;line-height:1.5}
+.v-card-price{font-family:var(--font-h);font-size:28px;font-weight:800;color:var(--gold);letter-spacing:-.02em}
+.v-card-price-sub{font-size:9px;color:var(--gold);text-transform:uppercase;letter-spacing:.15em;font-weight:700;margin-top:2px}
+.v-card-meta{display:flex;gap:16px;margin-top:12px;padding-top:12px;border-top:1px solid var(--outline2)}
+.v-card-meta span{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.v-card-meta .material-symbols-outlined{font-size:16px;color:var(--gold)}
+
+/* EXTRAS */
+.extra-chip{display:flex;align-items:center;gap:10px;padding:14px 16px;
+background:var(--surface2);border:1px solid var(--outline2);border-radius:var(--radius-sm);
+margin-bottom:8px;cursor:pointer;transition:all .2s;-webkit-user-select:none;user-select:none}
+.extra-chip:active{transform:scale(.98)}
+.extra-chip.on{border-color:var(--gold);background:rgba(197,160,89,.06)}
+.extra-chip .material-symbols-outlined{font-size:20px;color:var(--text3);transition:color .2s}
+.extra-chip.on .material-symbols-outlined{color:var(--gold)}
+.extra-chip-text{flex:1}
+.extra-chip-text h5{font-size:14px;font-weight:600;color:var(--text)}
+.extra-chip-text p{font-size:11px;color:var(--text3)}
+.extra-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--outline);display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0}
+.extra-chip.on .extra-check{border-color:var(--gold);background:var(--gold)}
+.extra-chip.on .extra-check::after{content:'';width:6px;height:6px;border-radius:50%;background:var(--bg)}
+
+/* QUOTE SUMMARY */
+.quote-box{background:linear-gradient(135deg,rgba(201,169,110,.06),rgba(201,169,110,.02));
+border:1px solid rgba(201,169,110,.15);border-radius:var(--radius);padding:24px;text-align:center;
+position:relative;overflow:hidden;margin-bottom:20px}
+.quote-box::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;
+background:radial-gradient(circle at 30% 30%,rgba(233,193,118,.05),transparent 60%);pointer-events:none}
+.quote-label{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.15em;color:var(--text3);position:relative}
+.quote-price{font-family:var(--font-h);font-size:44px;font-weight:800;color:var(--gold);letter-spacing:-.03em;margin:8px 0;position:relative}
+.quote-sub{font-size:12px;color:var(--text3);position:relative}
+
+.summary-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;font-size:14px;border-bottom:1px solid var(--outline2)}
+.summary-row:last-child{border-bottom:none}
+.summary-row .sk{color:var(--text2)}
+.summary-row .sv{font-weight:700;font-family:var(--font-h)}
+
+/* INCL SERVICES */
+.incl-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.incl-item{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--surface2);border-radius:var(--radius-xs);border:1px solid var(--outline2)}
+.incl-item .material-symbols-outlined{font-size:16px;color:var(--gold);font-variation-settings:'FILL' 1}
+.incl-item span{font-size:11px;color:var(--text2);font-weight:500}
+
+/* CTA BUTTON */
+.cta{position:fixed;bottom:0;left:0;right:0;z-index:80;max-width:480px;margin:0 auto;padding:16px 20px 28px;
+background:linear-gradient(to top,var(--bg) 60%,transparent)}
+.cta-btn{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;padding:18px;
+background:linear-gradient(135deg,var(--gold2),var(--gold),var(--gold3));
+border:none;border-radius:var(--radius-sm);cursor:pointer;
+font-family:var(--font-h);font-size:13px;font-weight:800;color:var(--bg);
+text-transform:uppercase;letter-spacing:.15em;
+box-shadow:0 12px 40px rgba(197,160,89,.25);transition:all .2s;-webkit-appearance:none}
+.cta-btn:active{transform:scale(.97);box-shadow:0 6px 20px rgba(197,160,89,.2)}
+.cta-btn:disabled{opacity:.4;cursor:default;transform:none}
+.cta-btn .material-symbols-outlined{font-size:18px}
+
+.cta-back{display:flex;width:100%;align-items:center;justify-content:center;gap:6px;padding:12px;margin-top:8px;
+background:none;border:1px solid var(--outline2);border-radius:var(--radius-sm);cursor:pointer;
+font-family:var(--font-h);font-size:11px;font-weight:700;color:var(--text2);
+text-transform:uppercase;letter-spacing:.1em;-webkit-appearance:none;transition:all .2s}
+.cta-back:active{transform:scale(.97)}
+.cta-back .material-symbols-outlined{font-size:16px}
+
+@media(max-width:380px){.sec-title{font-size:22px}.v-card-price{font-size:24px}.quote-price{font-size:36px}}
+</style>
+</head>
+<body>
+<div class="bg-glow"></div>
+<div class="bg-noise"></div>
+
+<div class="app">
+
+<div class="topnav">
+  <div class="topnav-brand">HEY<span>DRIVER</span></div>
+  <div class="topnav-ctrl">
+    <button class="topnav-btn" id="langBtn">EN</button>
+    <button class="topnav-btn" id="themeBtn"><span class="material-symbols-outlined">light_mode</span></button>
+  </div>
+</div>
+
+<div class="steps" id="stepDots">
+  <div class="step-dot active"></div>
+  <div class="step-dot"></div>
+  <div class="step-dot"></div>
+  <div class="step-dot"></div>
+</div>
+
+<!-- STEP 1: ROUTE -->
+<div class="sec active" id="step1">
+  <div class="sec-label" data-t="s1Label">Schritt 1</div>
+  <div class="sec-title" data-t="s1Title">Wohin geht die Reise?</div>
+
+  <div class="field ac-wrap">
+    <label data-t="lblOri">Startort</label>
+    <input type="text" id="iO" data-ph="phOri" placeholder="z.B. Flughafen M&#252;nchen" autocomplete="off" spellcheck="false">
+    <div class="ac-list" id="acO"></div>
+  </div>
+  <div class="field ac-wrap">
+    <label data-t="lblDst">Zielort</label>
+    <input type="text" id="iD" data-ph="phDst" placeholder="z.B. Marienplatz M&#252;nchen" autocomplete="off" spellcheck="false">
+    <div class="ac-list" id="acD"></div>
+  </div>
+
+  <div class="km-badge" id="kmBadge" style="display:none">
+    <span class="material-symbols-outlined" style="font-size:14px">route</span>
+    <span id="kmDisp">– km</span>
+  </div>
+</div>
+
+<!-- STEP 2: VEHICLE -->
+<div class="sec" id="step2">
+  <div class="sec-label" data-t="s2Label">Schritt 2</div>
+  <div class="sec-title" data-t="s2Title">Fahrzeug w&#228;hlen</div>
+
+  <div class="v-card" data-vc="business" id="vcBusiness">
+    <div class="v-card-badge"><span class="material-symbols-outlined" style="font-size:12px;font-variation-settings:'FILL' 1">check_circle</span><span data-t="vcSelected">Ausgew&#228;hlt</span></div>
+    <img class="v-card-img" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBV-KpBNI6_Piq-3Mx8FZgujDEfnaKGrluvxg6LDrohOAwXzBJERv1Dh0A3LbTFfI8VTPDtv3ijdvE5UMItbjKYxsI8B-TMB6wd3xpn0VVensry5Xb-4yEivgcELFQDTklqb3jnNhjcfXteiQZZLngDcRVBeMVjLtwCuJwNzcpuL8HIUlY2w-lCbjPjJM7uC9VdhcA9Tm0pi6DIqkFpGM2LB-ApMDlmYfxOpvkkf0VECkQO8MTaDGpgZq3Q5hrBO6h37y7VkGNhYrbt" alt="Business Class">
+    <div class="v-card-grad"></div>
+    <div class="v-card-body">
+      <div class="v-card-name" data-t="vcBusName">Business Class</div>
+      <div class="v-card-desc" data-t="vcBusDesc">Executive excellence. Mercedes E-Class or BMW 5 Series.</div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-end">
+        <div><div class="v-card-price" id="pBus">&#8364;125</div><div class="v-card-price-sub" data-t="vcPtp">Point-to-Point</div></div>
+      </div>
+      <div class="v-card-meta">
+        <span><span class="material-symbols-outlined">person</span><span data-t="vcPax3">Bis 3 Pers.</span></span>
+        <span><span class="material-symbols-outlined">shopping_bag</span><span data-t="vcLug2">2 Gep&#228;ck</span></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="v-card" data-vc="first" id="vcFirst">
+    <div class="v-card-badge"><span class="material-symbols-outlined" style="font-size:12px;font-variation-settings:'FILL' 1">check_circle</span><span data-t="vcSelected2">Ausgew&#228;hlt</span></div>
+    <img class="v-card-img" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCLdlCC855XZl9L_VwbdPzZsqShU59ogUtXBbiU1BKISFxl7DOAnsAl7aznqKWDZiJbkeJ2yt2atTsiS-3XA1YLbCpxToWjqa-kzDBygH6AQg7DhVeSTaECn25_ECnxDFFDf8-n3w5aR6BZNG3efGpsuaoU-QpiHF2PnYH0SPlBfSG_AokY75Ue0MLr8nL4gUM2dgHG96WwgEIhrikNsvT-foapBJGIXG9xjoRWdcKcWGnLfRyd0od8HqOKCpjCi6vFwWHMGaz_eAqm" alt="First Class">
+    <div class="v-card-grad"></div>
+    <div class="v-card-body">
+      <div class="v-card-name" data-t="vcFstName">First Class</div>
+      <div class="v-card-desc" data-t="vcFstDesc">The pinnacle of comfort. Mercedes S-Class or BMW 7 Series.</div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-end">
+        <div><div class="v-card-price" id="pFst">&#8364;145</div><div class="v-card-price-sub" data-t="vcPtp2">Point-to-Point</div></div>
+      </div>
+      <div class="v-card-meta">
+        <span><span class="material-symbols-outlined">person</span><span data-t="vcPax3b">Bis 3 Pers.</span></span>
+        <span><span class="material-symbols-outlined">shopping_bag</span><span data-t="vcLug2b">2 Gep&#228;ck</span></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="v-card" data-vc="van" id="vcVan">
+    <div class="v-card-badge"><span class="material-symbols-outlined" style="font-size:12px;font-variation-settings:'FILL' 1">check_circle</span><span data-t="vcSelected3">Ausgew&#228;hlt</span></div>
+    <img class="v-card-img" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA8o-Is7VmEGrZ0yW8KFt86Blc5Wu0w5WNN4RAUdf6EB7HjtsFRyl91yIsdF6lv6wRJ96cZbBwoZSbYlnlx0wgW2QIKUdXdTkwjtAHarssfb6SIx2HwifDpAD73EUFEYGUOSYKJlqh5bASxfrhW2Ox-bcKSN-i-DbTlzrruCeJhnuYK4EniXVaUCirfKa7nUYRVrEiH0yV8sFUewMej15I_OemxoPzD6P1grBuVpqxchx_Z-RPJ19aNzezGIuf6YbikWmIyspfWy2Zz" alt="Business Van">
+    <div class="v-card-grad"></div>
+    <div class="v-card-body">
+      <div class="v-card-name" data-t="vcVanName">Business Van</div>
+      <div class="v-card-desc" data-t="vcVanDesc">Group excellence. Premium Mercedes V-Class.</div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-end">
+        <div><div class="v-card-price" id="pVan">&#8364;135</div><div class="v-card-price-sub" data-t="vcPtp3">Point-to-Point</div></div>
+      </div>
+      <div class="v-card-meta">
+        <span><span class="material-symbols-outlined">group</span><span data-t="vcPax6">Bis 6 Pers.</span></span>
+        <span><span class="material-symbols-outlined">luggage</span><span data-t="vcLug6">6 Gep&#228;ck</span></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 3: DETAILS -->
+<div class="sec" id="step3">
+  <div class="sec-label" data-t="s3Label">Schritt 3</div>
+  <div class="sec-title" data-t="s3Title">Details &amp; Extras</div>
+
+  <div class="field"><label data-t="lblDate">Datum</label><input type="date" id="iDate"></div>
+  <div class="field"><label data-t="lblTime">Uhrzeit</label><input type="time" id="iTime" value="10:00"></div>
+  <div class="field"><label data-t="lblFlight">Flugnummer (optional)</label><input type="text" id="iFlight" data-ph="phFlight" placeholder="z.B. LH 1234"></div>
+
+  <label style="display:block;font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin:20px 0 10px" data-t="lblExtras">Extras</label>
+
+  <div class="extra-chip" data-extra="childSeat" id="exChild">
+    <span class="material-symbols-outlined">child_care</span>
+    <div class="extra-chip-text"><h5 data-t="exChildT">Kindersitz</h5><p data-t="exChildD">Altersgerechter Sitz</p></div>
+    <div class="extra-check"></div>
+  </div>
+  <div class="extra-chip" data-extra="ski" id="exSki">
+    <span class="material-symbols-outlined">downhill_skiing</span>
+    <div class="extra-chip-text"><h5 data-t="exSkiT">Ski-Gep&#228;ck</h5><p data-t="exSkiD">Platz f&#252;r Skiausr&#252;stung</p></div>
+    <div class="extra-check"></div>
+  </div>
+  <div class="extra-chip" data-extra="flowers" id="exFlowers">
+    <span class="material-symbols-outlined">local_florist</span>
+    <div class="extra-chip-text"><h5 data-t="exFlowT">Blumen &amp; Getr&#228;nke</h5><p data-t="exFlowD">Willkommenspaket im Fahrzeug</p></div>
+    <div class="extra-check"></div>
+  </div>
+  <div class="extra-chip" data-extra="english" id="exEng">
+    <span class="material-symbols-outlined">translate</span>
+    <div class="extra-chip-text"><h5 data-t="exEngT">Englischspr. Fahrer</h5><p data-t="exEngD">Perfektes Englisch + Anzug</p></div>
+    <div class="extra-check"></div>
+  </div>
+</div>
+
+<!-- STEP 4: QUOTE -->
+<div class="sec" id="step4">
+  <div class="sec-label" data-t="s4Label">Ihr Angebot</div>
+  <div class="sec-title" data-t="s4Title">&#220;bersicht &amp; Preis</div>
+
+  <div class="route-vis" id="quoteRoute">
+    <div class="route-point"><span class="material-symbols-outlined">trip_origin</span><div><p data-t="qPickup">Abholung</p><h4 id="qOri">–</h4></div></div>
+    <div class="route-line"></div>
+    <div class="route-point"><span class="material-symbols-outlined">location_on</span><div><p data-t="qDest">Ziel</p><h4 id="qDst">–</h4></div></div>
+  </div>
+
+  <div class="summary-row"><span class="sk" data-t="qVehicle">Fahrzeug</span><span class="sv" id="qVC">–</span></div>
+  <div class="summary-row"><span class="sk" data-t="qDate">Datum</span><span class="sv" id="qDate">–</span></div>
+  <div class="summary-row"><span class="sk" data-t="qTime">Uhrzeit</span><span class="sv" id="qTime">–</span></div>
+  <div class="summary-row"><span class="sk" data-t="qDist">Entfernung</span><span class="sv" id="qKm">–</span></div>
+  <div class="summary-row" id="qExtrasRow" style="display:none"><span class="sk" data-t="qExtras">Extras</span><span class="sv" id="qExtras">–</span></div>
+
+  <div class="quote-box">
+    <div class="quote-label" data-t="qTotal">Gesamtpreis (brutto)</div>
+    <div class="quote-price" id="qPrice">&#8364;0,00</div>
+    <div class="quote-sub" id="qVat" data-t="qVat">inkl. 19% MwSt.</div>
+  </div>
+
+  <div class="incl-grid">
+    <div class="incl-item"><span class="material-symbols-outlined">handshake</span><span data-t="iMG">Meet &amp; Greet</span></div>
+    <div class="incl-item"><span class="material-symbols-outlined">schedule</span><span data-t="iWait">60 min Wartezeit</span></div>
+    <div class="incl-item"><span class="material-symbols-outlined">flight</span><span data-t="iFlight">Flug-Tracking</span></div>
+    <div class="incl-item"><span class="material-symbols-outlined">support_agent</span><span data-t="iCoord">24/7 Support</span></div>
+  </div>
+</div>
+
+<!-- CTA -->
+<div class="cta">
+  <button class="cta-btn" id="ctaBtn" disabled><span data-t="ctaNext" id="ctaText">Weiter</span><span class="material-symbols-outlined">arrow_forward</span></button>
+  <button class="cta-back" id="ctaBack" style="display:none"><span class="material-symbols-outlined">arrow_back</span><span data-t="ctaBackT">Zur&#252;ck</span></button>
+</div>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ===== i18n ===== */
+var T={
+de:{s1Label:"Schritt 1",s1Title:"Wohin geht die Reise?",lblOri:"Startort",lblDst:"Zielort",phOri:"z.B. Flughafen M\u00fcnchen",phDst:"z.B. Marienplatz M\u00fcnchen",
+s2Label:"Schritt 2",s2Title:"Fahrzeug w\u00e4hlen",vcSelected:"Ausgew\u00e4hlt",vcSelected2:"Ausgew\u00e4hlt",vcSelected3:"Ausgew\u00e4hlt",
+vcBusName:"Business Class",vcBusDesc:"Executive excellence. Mercedes E-Class oder BMW 5er.",vcFstName:"First Class",vcFstDesc:"Das Beste. Mercedes S-Class oder BMW 7er.",vcVanName:"Business Van",vcVanDesc:"F\u00fcr Gruppen. Premium Mercedes V-Klasse.",
+vcPtp:"Point-to-Point",vcPtp2:"Point-to-Point",vcPtp3:"Point-to-Point",
+vcPax3:"Bis 3 Pers.",vcPax3b:"Bis 3 Pers.",vcPax6:"Bis 6 Pers.",vcLug2:"2 Gep\u00e4ck",vcLug2b:"2 Gep\u00e4ck",vcLug6:"6 Gep\u00e4ck",
+s3Label:"Schritt 3",s3Title:"Details & Extras",lblDate:"Datum",lblTime:"Uhrzeit",lblFlight:"Flugnummer (optional)",phFlight:"z.B. LH 1234",lblExtras:"Extras",
+exChildT:"Kindersitz",exChildD:"Altersgerechter Sitz",exSkiT:"Ski-Gep\u00e4ck",exSkiD:"Platz f\u00fcr Skiausr\u00fcstung",
+exFlowT:"Blumen & Getr\u00e4nke",exFlowD:"Willkommenspaket im Fahrzeug",exEngT:"Englischspr. Fahrer",exEngD:"Perfektes Englisch + Anzug",
+s4Label:"Ihr Angebot",s4Title:"\u00dcbersicht & Preis",qPickup:"Abholung",qDest:"Ziel",
+qVehicle:"Fahrzeug",qDate:"Datum",qTime:"Uhrzeit",qDist:"Entfernung",qExtras:"Extras",qTotal:"Gesamtpreis (brutto)",qVat:"inkl. 19% MwSt.",
+iMG:"Meet & Greet",iWait:"60 min Wartezeit",iFlight:"Flug-Tracking",iCoord:"24/7 Support",
+ctaNext:"Weiter",ctaBook:"Jetzt buchen",ctaBackT:"Zur\u00fcck",
+searching:"Suche...",noRes:"Keine Ergebnisse",calculating:"Berechne...",routeDrive:"Fahrtstrecke",routeAir:"ca. Luftlinie"},
+en:{s1Label:"Step 1",s1Title:"Where are you heading?",lblOri:"Pickup",lblDst:"Destination",phOri:"e.g. Munich Airport",phDst:"e.g. Marienplatz Munich",
+s2Label:"Step 2",s2Title:"Choose your vehicle",vcSelected:"Selected",vcSelected2:"Selected",vcSelected3:"Selected",
+vcBusName:"Business Class",vcBusDesc:"Executive excellence. Mercedes E-Class or BMW 5 Series.",vcFstName:"First Class",vcFstDesc:"The pinnacle of comfort. Mercedes S-Class or BMW 7 Series.",vcVanName:"Business Van",vcVanDesc:"Group excellence. Premium Mercedes V-Class.",
+vcPtp:"Point-to-Point",vcPtp2:"Point-to-Point",vcPtp3:"Point-to-Point",
+vcPax3:"Up to 3 pax",vcPax3b:"Up to 3 pax",vcPax6:"Up to 6 pax",vcLug2:"2 luggage",vcLug2b:"2 luggage",vcLug6:"6 luggage",
+s3Label:"Step 3",s3Title:"Details & Extras",lblDate:"Date",lblTime:"Time",lblFlight:"Flight number (optional)",phFlight:"e.g. LH 1234",lblExtras:"Extras",
+exChildT:"Child seat",exChildD:"Age-appropriate seat",exSkiT:"Ski luggage",exSkiD:"Space for ski equipment",
+exFlowT:"Flowers & Beverages",exFlowD:"Welcome package in vehicle",exEngT:"English-speaking driver",exEngD:"Fluent English + formal attire",
+s4Label:"Your Quote",s4Title:"Summary & Price",qPickup:"Pickup",qDest:"Destination",
+qVehicle:"Vehicle",qDate:"Date",qTime:"Time",qDist:"Distance",qExtras:"Extras",qTotal:"Total price (gross)",qVat:"incl. 19% VAT",
+iMG:"Meet & Greet",iWait:"60 min wait time",iFlight:"Flight tracking",iCoord:"24/7 Support",
+ctaNext:"Continue",ctaBook:"Book now",ctaBackT:"Back",
+searching:"Searching...",noRes:"No results",calculating:"Calculating...",routeDrive:"Driving distance",routeAir:"approx. air distance"}
+};
+var lang=localStorage.getItem("hd-lang")||"de";
+function L(){return T[lang]}
+function setLang(l){lang=l;localStorage.setItem("hd-lang",l);document.documentElement.lang=l;var t=L();
+var els=document.querySelectorAll("[data-t]");for(var i=0;i<els.length;i++){var k=els[i].getAttribute("data-t");if(t[k])els[i].textContent=t[k]}
+var phs=document.querySelectorAll("[data-ph]");for(var j=0;j<phs.length;j++){var pk=phs[j].getAttribute("data-ph");if(t[pk])phs[j].placeholder=t[pk]}
+document.getElementById("langBtn").textContent=l==="de"?"EN":"DE";
+updCTA();}
+document.getElementById("langBtn").addEventListener("click",function(){setLang(lang==="de"?"en":"de")});
+
+/* ===== PRICING (identical engine) ===== */
+var PTP={business:125,first:145,van:135};
+var KMR={business:2.7,first:2.8,van:2.7};
+var KMM={business:110,first:130,van:120};
+var EXTRA_SCORES={childSeat:.03,ski:.05,flowers:.10,english:.08};
+
+var curKm=0,oriCoord=null,dstCoord=null,oriName="",dstName="";
+var selVC="business";
+var extras={childSeat:false,ski:false,flowers:false,english:false};
+var curStep=1;
+
+function g(id){return document.getElementById(id)}
+function tx(id,t){var e=g(id);if(e)e.textContent=String(t)}
+
+function fm(n){if(typeof n!=="number"||isNaN(n))n=0;var neg=n<0;var x=Math.abs(Math.round(n*100));var c=String(x%100);if(c.length<2)c="0"+c;var e=String(Math.floor(x/100));var p=[];for(var i=e.length;i>0;i-=3){p.unshift(e.substring(Math.max(0,i-3),i))}return(neg?"-":"")+"\u20ac"+p.join(".")+","+c}
+
+function calcPrice(){
+  var base=0;
+  if(curKm>0){base=Math.max(KMM[selVC],curKm*KMR[selVC])}
+  else{base=PTP[selVC]}
+  var extraPct=0;
+  for(var k in extras){if(extras[k]&&EXTRA_SCORES[k])extraPct+=EXTRA_SCORES[k]}
+  var netto=base*(1+extraPct)/1.19;
+  var mwst=netto*.19;
+  var brutto=netto+mwst;
+  return{base:base,netto:netto,mwst:mwst,brutto:brutto};
+}
+
+function updPrices(){
+  var p=calcPrice();
+  tx("qPrice",fm(p.brutto));
+  // Update vehicle card prices based on km
+  var vcs=["business","first","van"];
+  var ids=["pBus","pFst","pVan"];
+  for(var i=0;i<vcs.length;i++){
+    var pr=curKm>0?Math.max(KMM[vcs[i]],curKm*KMR[vcs[i]]):PTP[vcs[i]];
+    tx(ids[i],fm(pr));
+  }
+}
+
+/* ===== STEP NAV ===== */
+function goStep(n){
+  curStep=n;
+  for(var i=1;i<=4;i++){var s=g("step"+i);if(s)s.classList.toggle("active",i===n)}
+  var dots=document.querySelectorAll(".step-dot");
+  for(var j=0;j<dots.length;j++){dots[j].classList.toggle("active",j===n-1);dots[j].classList.toggle("done",j<n-1)}
+  g("ctaBack").style.display=n>1?"flex":"none";
+  updCTA();
+  if(n===4)buildQuote();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function updCTA(){
+  var t=L();var btn=g("ctaBtn");var txt=g("ctaText");
+  if(curStep===4){txt.textContent=t.ctaBook}
+  else{txt.textContent=t.ctaNext}
+  // Enable logic
+  if(curStep===1)btn.disabled=!(oriCoord&&dstCoord);
+  else if(curStep===2)btn.disabled=!selVC;
+  else btn.disabled=false;
+}
+g("ctaBtn").addEventListener("click",function(){
+  if(curStep<4)goStep(curStep+1);
+  else{alert(lang==="de"?"Vielen Dank! Ihre Buchung wurde angefragt. Wir melden uns in K\u00fcrze.":"Thank you! Your booking request has been submitted. We\u2019ll be in touch shortly.")}
+});
+g("ctaBack").addEventListener("click",function(){if(curStep>1)goStep(curStep-1)});
+
+function buildQuote(){
+  tx("qOri",oriName||"–");tx("qDst",dstName||"–");
+  var vcNames={business:"Business Class",first:"First Class",van:"Business Van"};
+  tx("qVC",vcNames[selVC]||"–");
+  var d=g("iDate");tx("qDate",d&&d.value?d.value:"–");
+  var t=g("iTime");tx("qTime",t&&t.value?t.value:"–");
+  tx("qKm",curKm>0?curKm+" km":"–");
+  var exList=[];
+  var exNames=lang==="de"?{childSeat:"Kindersitz",ski:"Ski-Gep\u00e4ck",flowers:"Blumen & Getr\u00e4nke",english:"Engl. Fahrer"}:{childSeat:"Child seat",ski:"Ski luggage",flowers:"Flowers & Beverages",english:"Engl. driver"};
+  for(var k in extras){if(extras[k])exList.push(exNames[k])}
+  var er=g("qExtrasRow");
+  if(exList.length){er.style.display="flex";tx("qExtras",exList.join(", "))}else{er.style.display="none"}
+  updPrices();
+}
+
+/* ===== VEHICLE SELECTION ===== */
+document.querySelectorAll(".v-card").forEach(function(c){
+  c.addEventListener("click",function(){
+    document.querySelectorAll(".v-card").forEach(function(x){x.classList.remove("selected")});
+    c.classList.add("selected");
+    selVC=c.getAttribute("data-vc");
+    updPrices();updCTA();
+  });
+});
+g("vcBusiness").classList.add("selected");
+
+/* ===== EXTRAS ===== */
+document.querySelectorAll(".extra-chip").forEach(function(c){
+  c.addEventListener("click",function(){
+    var k=c.getAttribute("data-extra");
+    extras[k]=!extras[k];
+    c.classList.toggle("on",extras[k]);
+    updPrices();
+  });
+});
+
+/* ===== GEOCODING ===== */
+var acTimer={O:null,D:null},acData={O:null,D:null};
+function setupAC(key,iid,lid){var inp=g(iid),list=g(lid);if(!inp||!list)return;
+inp.addEventListener("input",function(){clearTimeout(acTimer[key]);var q=inp.value.trim();if(q.length<3){list.style.display="none";return}
+list.innerHTML="<div class='ac-load'>"+L().searching+"</div>";list.style.display="block";
+acTimer[key]=setTimeout(function(){sPlace(key,q,list)},400)});
+inp.addEventListener("focus",function(){if(acData[key]&&acData[key].length)list.style.display="block"})}
+
+function sPlace(key,q,list){
+var url="https://nominatim.openstreetmap.org/search?format=json&q="+encodeURIComponent(q)+"&countrycodes=de,at,ch&limit=5&addressdetails=1";
+fetch(url,{method:"GET",headers:{"Accept":"application/json"}}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){acData[key]=d;rAC(key,d,list)}).catch(function(){
+var x=new XMLHttpRequest();x.open("GET",url,true);x.timeout=8000;
+x.onreadystatechange=function(){if(x.readyState!==4)return;if(x.status===200){try{acData[key]=JSON.parse(x.responseText);rAC(key,acData[key],list)}catch(e){list.innerHTML="<div class='ac-load'>Error</div>"}}else{list.innerHTML="<div class='ac-load'>"+x.status+"</div>"}};
+x.onerror=function(){list.innerHTML="<div class='ac-load'>Error</div>"};x.send()})}
+
+function rAC(key,data,list){if(!data||!data.length){list.innerHTML="<div class='ac-load'>"+L().noRes+"</div>";return}list.innerHTML="";
+for(var i=0;i<data.length;i++){var d=document.createElement("div");d.className="ac-item";d.textContent=data[i].display_name;d.setAttribute("data-key",key);d.setAttribute("data-idx",String(i));d.addEventListener("mousedown",acP);d.addEventListener("touchend",acP,{passive:false});d.addEventListener("click",acP);list.appendChild(d)}}
+var acPicked=false;
+function acP(e){e.preventDefault();e.stopPropagation();if(acPicked)return;acPicked=true;setTimeout(function(){acPicked=false},300);
+var key=this.getAttribute("data-key"),idx=parseInt(this.getAttribute("data-idx"),10);var d=acData[key];if(!d||!d[idx])return;var r=d[idx];
+var short=r.display_name.split(",").slice(0,2).join(", ");var coord={lat:parseFloat(r.lat),lon:parseFloat(r.lon)};
+if(key==="O"){g("iO").value=short;oriCoord=coord;oriName=short}else{g("iD").value=short;dstCoord=coord;dstName=short}
+g("ac"+key).style.display="none";updCTA();
+if(oriCoord&&dstCoord)doRoute()}
+
+document.addEventListener("touchstart",function(e){if(!e.target.closest(".ac-wrap")){g("acO").style.display="none";g("acD").style.display="none"}},{passive:true});
+document.addEventListener("click",function(e){if(!e.target.closest(".ac-wrap")){g("acO").style.display="none";g("acD").style.display="none"}});
+
+/* ===== ROUTING ===== */
+function doRoute(){
+  var badge=g("kmBadge");if(badge)badge.style.display="inline-flex";
+  tx("kmDisp",L().calculating);
+  var url="https://router.project-osrm.org/route/v1/driving/"+oriCoord.lon+","+oriCoord.lat+";"+dstCoord.lon+","+dstCoord.lat+"?overview=false";
+  fetch(url,{method:"GET",headers:{"Accept":"application/json"}}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
+    if(d.routes&&d.routes.length>0){curKm=Math.round(d.routes[0].distance/1000);tx("kmDisp",curKm+" km \u2022 "+L().routeDrive);updPrices();updCTA()}
+    else{hvF()}
+  }).catch(function(){hvF()});
+}
+function hvF(){if(!oriCoord||!dstCoord)return;var R=6371,dL=(dstCoord.lat-oriCoord.lat)*Math.PI/180,dN=(dstCoord.lon-oriCoord.lon)*Math.PI/180;var a=Math.sin(dL/2)*Math.sin(dL/2)+Math.cos(oriCoord.lat*Math.PI/180)*Math.cos(dstCoord.lat*Math.PI/180)*Math.sin(dN/2)*Math.sin(dN/2);
+curKm=Math.round(2*R*Math.atan2(Math.sqrt(a),Math.sqrt(1-a))*1.3);tx("kmDisp",curKm+" km \u2022 "+L().routeAir);updPrices();updCTA()}
+
+/* ===== INIT ===== */
+setupAC("O","iO","acO");setupAC("D","iD","acD");
+setLang(lang);updPrices();
+// Set today's date as default
+var today=new Date();var dd=String(today.getDate()).padStart(2,"0");var mm=String(today.getMonth()+1).padStart(2,"0");
+var dEl=g("iDate");if(dEl)dEl.value=today.getFullYear()+"-"+mm+"-"+dd;
+})();
+</script>
+</body>
+</html>
